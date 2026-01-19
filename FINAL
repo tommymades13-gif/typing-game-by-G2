@@ -1,0 +1,718 @@
+<!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ultimate Typing Game — Group 2 12ICTB</title>
+  <style>
+  :root{
+    --bg:#071426; --card:#0b1220; --accent:#7dd3fc; --muted:#94a3b8;
+    --success:#34d399; --danger:#fb7185; --glass: rgba(255,255,255,0.03);
+    --glass-2: rgba(255,255,255,0.02);
+    --font: Inter, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:var(--font); background:var(--bg); color:#e6eef6;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .app {
+    width:100%; max-width:1200px; margin:auto;
+    display:grid; grid-template-columns: 1fr 380px; gap:18px;
+  }
+  .header{
+    grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:6px;
+  }
+  h1{font-size:20px;margin:0}
+  .controls{display:flex;gap:10px;align-items:center}
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:14px; border-radius:12px; border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+  }
+  .left .card{margin-bottom:12px}
+  .modeRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  select,input{background:var(--glass); color:inherit; border:1px solid rgba(255,255,255,0.04); padding:8px;border-radius:8px}
+  button{appearance:none;border:0;background:var(--accent);color:#012;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700}
+  .small{font-size:12px;color:var(--muted)}
+
+  .gameArea{padding:12px}
+  .textBox{
+    margin-top:10px;padding:18px;border-radius:10px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+    min-height:140px;font-size:20px;line-height:1.5;
+  }
+  .textChar{display:inline-block; white-space:pre-wrap}
+  .textChar.correct{color:var(--success); transition: all .12s}
+  .textChar.incorrect{color:var(--danger); text-decoration:underline; animation: shake .18s}
+  @keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}100%{transform:translateX(0)}}
+
+  .inputRow{display:flex;gap:8px;margin-top:12px}
+  .inputBox{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:16px}
+  .statGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+  .stat{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:rgba(255,255,255,0.02)}
+  .progress{height:12px;background:rgba(255,255,255,0.04); border-radius:999px;overflow:hidden}
+  .progress > i{display:block;height:100%; width:0%; background:linear-gradient(90deg,var(--accent), #60a5fa);transition:width .3s}
+
+  .leaderboard{padding:10px; max-height:420px; overflow:auto}
+  .lbItem{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;margin-bottom:6px;background:rgba(255,255,255,0.02);opacity:0; transform:translateY(8px); animation: slideIn .45s forwards}
+  .lbItem.top{box-shadow:0 6px 20px rgba(125,211,252,0.08); border:1px solid rgba(125,211,252,0.12)}
+  @keyframes slideIn{to{opacity:1;transform:none}}
+
+  .achBox{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .badge{background:rgba(255,255,255,0.03); padding:6px 8px;border-radius:8px;font-size:13px;color:var(--muted)}
+
+  .footer{grid-column:1/-1;margin-top:12px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;align-items:center}
+
+  /* Themes */
+  .themePicker{display:flex;gap:6px;align-items:center}
+  .themeBtn{padding:6px 8px;border-radius:8px;background:var(--glass-2);cursor:pointer;border:1px solid rgba(255,255,255,0.03)}
+  /* small responsive */
+  @media (max-width:980px){ .app{grid-template-columns:1fr; } .leaderboard{max-height:220px} }
+  </style>
+  </head>
+  <body>
+  <div class="app">
+    <div class="header">
+      <div style="display:flex;gap:12px;align-items:center">
+        <h1>Quick Typing Game — GROUP 2 12ICTB</h1>
+        <div class="small">Mode: <strong id="uiMode">Practice</strong></div>
+      </div>
+
+      <div class="controls">
+        <div class="themePicker card">
+          <label class="small" style="margin-right:8px">Theme</label>
+          <div style="display:flex;gap:6px">
+            <button class="themeBtn" data-theme="neon">Blue Neon</button>
+            <button class="themeBtn" data-theme="cyber">Purple Cyber</button>
+            <button class="themeBtn" data-theme="clean">Clean White</button>
+            <button class="themeBtn" data-theme="green">Dark Green</button>
+            <button class="themeBtn" data-theme="cartoon">Cartoon</button>
+          </div>
+        </div>
+        <div class="card" style="padding:8px">
+          <label class="small">Sound</label>
+          <select id="soundProfile">
+            <option value="online">Use Included Online Sounds</option>
+            <option value="local">Use Local Files (you supply)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEFT MAIN -->
+    <div class="left">
+      <div class="card gameArea">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="modeRow">
+            <label class="small">Mode</label>
+            <select id="modeSelect"><option value="classic">Classic</option><option value="lite">Gamified Lite</option><option value="pro" selected>Gamified Pro</option></select>
+            <label class="small">Difficulty</label>
+            <select id="difficultySelect"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>
+            <label class="small">Time</label>
+            <select id="timeSelect"><option value="180">Easy 3m</option><option value="120" selected>Medium 2m</option><option value="60">Hard 1m</option></select>
+            <button id="startBtn">Start</button>
+          </div>
+
+          <div style="text-align:right">
+            <div class="small">Prepared by <strong>GROUP 2 12ICTB</strong></div>
+            <div class="small">Theme: <span id="themeLabel">Blue Neon</span></div>
+          </div>
+        </div>
+
+        <div class="textBox card" id="textBox" style="margin-top:12px"></div>
+
+        <div class="inputRow">
+          <input id="typeInput" class="inputBox" placeholder="Type here..." disabled autocomplete="off" autocorrect="off" autocapitalize="off">
+          <button id="resetBtn" class="alt">Reset</button>
+        </div>
+
+        <div class="statGrid">
+          <div class="stat">WPM <strong id="wpm">0</strong></div>
+          <div class="stat">Accuracy <strong id="acc">0%</strong></div>
+          <div class="stat">Typed <strong id="typedCount">0</strong></div>
+          <div class="stat">Correct <strong id="correctCount">0</strong></div>
+          <div class="stat">Errors <strong id="errorsCount">0</strong></div>
+          <div class="stat">Score <strong id="score">0</strong></div>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:10px; align-items:center">
+          <div style="flex:1">
+            <div class="small">Timer</div>
+            <div class="progress"><i id="timerBar"></i></div>
+          </div>
+          <div style="width:120px;text-align:right"><div class="small">Time Left</div><strong id="timeLeft">00:00</strong></div>
+        </div>
+
+        <div class="achBox" id="achievements" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:6px 0">Game Over</h3>
+        <div id="gameOverCard" style="display:none;padding:10px">
+          <div id="goWpm"></div><div id="goAcc"></div><div id="goErrors"></div><div id="goScore"></div>
+          <div style="margin-top:8px">
+            <button id="playAgainBtn">Play Again</button>
+            <button id="saveScoreBtn">Save To Leaderboard</button>
+          </div>
+        </div>
+
+        <div id="thanksCard" style="display:none;margin-top:10px;font-weight:700;color:var(--accent)">THANK YOU FOR PLAYING!</div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="card leaderboard">
+      <h3 style="margin:0 0 8px 0">Animated Leaderboard — Top 10</h3>
+      <div id="lbList"></div>
+
+      <div style="margin-top:12px">
+        <label class="small">Name</label>
+        <input id="playerName" style="width:100%;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04)">
+        <button id="clearLb" style="margin-top:8px;background:#fb7185;color:white">Clear Leaderboard</button>
+      </div>
+
+      <hr style="border:none;height:1px;background:rgba(255,255,255,0.03);margin:12px 0">
+
+      <h4 style="margin:6px 0">Past Games (Latest 10)</h4>
+      <div id="historyBox"></div>
+    </div>
+
+    <div class="footer">
+      <div>Tip: Keep your hands on the home row • Achievements unlock special badges</div>
+      <div class="small">Local leaderboard (saved to your browser)</div>
+    </div>
+  </div>
+
+  <!-- Sounds (default online) -->
+  <!-- You can replace URLs with local file paths if you selected 'local' in UI -->
+  <audio id="bgAudio" src="https://www.youtube.com/watch?v=kdSP25A64GE&list=RDkdSP25A64GE&start_radio=1" loop preload="auto"></audio>
+  <audio id="errAudio" src="https://files.catbox.moe/jt1p9o.mp3" preload="auto"></audio>
+  <audio id="typeAudio" src="https://files.catbox.moe/2n2h2y.mp3" preload="auto"></audio>
+  <audio id="successAudio" src="https://files.catbox.moe/0l6b7y.mp3" preload="auto"></audio>
+  <audio id="failAudio" src="https://files.catbox.moe/8r3h1s.mp3" preload="auto"></audio>
+
+  <script>
+  /* -------------------------
+    Full Game Engine
+    ------------------------- */
+
+  const textBox = document.getElementById('textBox');
+  const typeInput = document.getElementById('typeInput');
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const modeSelect = document.getElementById('modeSelect');
+  const difficultySelect = document.getElementById('difficultySelect');
+  const timeSelect = document.getElementById('timeSelect');
+
+  const wpmEl = document.getElementById('wpm');
+  const accEl = document.getElementById('acc');
+  const typedEl = document.getElementById('typedCount');
+  const correctEl = document.getElementById('correctCount');
+  const errorsEl = document.getElementById('errorsCount');
+  const scoreEl = document.getElementById('score');
+  const timerBar = document.getElementById('timerBar');
+  const timeLeftEl = document.getElementById('timeLeft');
+
+  const lbList = document.getElementById('lbList');
+  const playerNameInput = document.getElementById('playerName');
+
+  const bgAudio = document.getElementById('bgAudio');
+  const errAudio = document.getElementById('errAudio');
+  const typeAudio = document.getElementById('typeAudio');
+  const successAudio = document.getElementById('successAudio');
+  const failAudio = document.getElementById('failAudio');
+
+  const achievementsEl = document.getElementById('achievements');
+  const gameOverCard = document.getElementById('gameOverCard');
+  const thanksCard = document.getElementById('thanksCard');
+  const goWpm = document.getElementById('goWpm');
+  const goAcc = document.getElementById('goAcc');
+  const goErrors = document.getElementById('goErrors');
+  const goScore = document.getElementById('goScore');
+  const saveScoreBtn = document.getElementById('saveScoreBtn');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+  const historyBox = document.getElementById('historyBox');
+
+  const themeBtns = document.querySelectorAll('.themeBtn');
+  const themeLabel = document.getElementById('themeLabel');
+  const uiModeLabel = document.getElementById('uiMode');
+
+let GAME = {
+  currentText: '',
+  typed: 0,     // total keystrokes
+  correct: 0,   // correct keystrokes
+  errors: 0,    // wrong keystrokes
+  score: 0,
+  startTime: null,
+  timeLimit: 60,
+  timer: null
+};
+
+
+  /* -------------------------
+    Massive text bank (expanded)
+    ------------------------- */
+  const TEXTS = {
+    easy: [
+      "banana","grapes","orange","watermelon","keyboard","mouse","computer","screen",
+      "hello","world","quick","typing","coding","happy","smile","book","chair","table","phone",
+      "monitor","mousepad","notebook","pencil","paper","school","teacher","student","library"
+    ],
+    medium: [
+      "Typing games help improve both speed and accuracy over time.",
+      "To get better at typing you must practice every single day.",
+      "Programming teaches logical thinking and problem solving.",
+      "Students enjoy playing typing games because they are fun.",
+      "Consistent practice helps you reach higher typing speed goals.",
+      "Typing faster requires muscle memory and dedication.",
+      "Accuracy is more important than typing fast at the beginning.",
+      "Take a deep breath and relax while typing to reduce mistakes.",
+      "Visual Studio Code is a popular tool among developers.",
+      "The quick brown fox jumps over the lazy dog.",
+      "Practice makes perfect and persistence pays off in the end.",
+      "Small, focused practice sessions beat long irregular sessions.",
+      "The group of Grade 12 ICT B is the on of the best in the world."
+    ],
+    hard: [
+      "Typing is a valuable skill that improves productivity, communication, and computer efficiency. Mastering proper finger placement and posture can significantly increase both speed and accuracy.",
+      "Developing a typing game requires understanding timing functions, event listeners, animations, and scoring algorithms. It is an excellent beginner-friendly programming project.",
+      "The ability to type quickly allows you to finish school assignments, research papers, and online tasks faster. Good typing skills give students a strong advantage in the digital world.",
+      "Consistent daily practice is the key to improving typing speed. Long paragraphs challenge your memory, accuracy, and focus, helping to strengthen your typing foundation.",
+      "When you learn to type with correct technique and regular practice, your hands will build muscle memory and the keys become second nature to you in time."
+    ]
+
+  };
+
+  /* -------------------------
+    Utilities: time formatting
+    ------------------------- */
+  function formatTime(seconds){
+    const m = Math.floor(seconds/60).toString().padStart(2,'0');
+    const s = Math.floor(seconds%60).toString().padStart(2,'0');
+    return `${m}:${s}`;
+  }
+
+  /* -------------------------
+    Start / Reset / Load text
+    ------------------------- */
+  startBtn.addEventListener('click', () => {
+    resetGame();
+    GAME.timeLimit = parseInt(timeSelect.value);
+    GAME.startTime = Date.now();
+    loadText();
+    startTimer();
+    typeInput.disabled = false;
+    typeInput.focus();
+
+    // Play bg audio
+    bgAudio.currentTime = 0; bgAudio.volume = 0.18; bgAudio.play().catch(()=>{});
+  });
+
+  resetBtn.addEventListener('click', () => {
+    resetGame();
+  });
+
+  function resetGame(){
+    clearInterval(GAME.timer);
+    GAME.typed = GAME.correct = GAME.errors = GAME.score = 0;
+    GAME.currentText = '';
+    GAME.startTime = null;
+    typeInput.value = '';
+    typeInput.disabled = true;
+    updateUI();
+    textBox.innerHTML = '';
+    gameOverCard.style.display = 'none';
+    thanksCard.style.display = 'none';
+  }
+
+  function loadText(){
+    const diff = difficultySelect.value;
+    let bank = TEXTS[diff];
+    // combine a few entries to make longer runs in easy/medium and more challenging in hard
+    if(diff === 'easy'){
+      GAME.currentText = bank[Math.floor(Math.random()*bank.length)];
+    } else if(diff === 'medium'){
+      // combine 1-2 phrases
+      const chooseCount = 1;
+      GAME.currentText = [];
+      for(let i=0;i<chooseCount;i++){
+        GAME.currentText.push(bank[Math.floor(Math.random()*bank.length)]);
+      }
+      GAME.currentText = GAME.currentText.join(' ');
+    } else {
+      // hard: choose one long paragraph
+      GAME.currentText = bank[Math.floor(Math.random()*bank.length)];
+    }
+
+    renderText(GAME.currentText);
+  }
+
+  /* render text as spans */
+  function renderText(text){
+    textBox.innerHTML = '';
+    for(const ch of text){
+      const span = document.createElement('span');
+      span.className = 'textChar';
+      span.textContent = ch;
+      textBox.appendChild(span);
+    }
+  }
+
+  /* -------------------------
+    Timer & progress
+    ------------------------- */
+  function startTimer(){
+    clearInterval(GAME.timer);
+    GAME.timer = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - GAME.startTime)/1000);
+      const remaining = GAME.timeLimit - elapsed;
+      const pct = Math.max(0, ((remaining)/GAME.timeLimit)*100);
+      timerBar.style.width = pct + '%';
+      timeLeftEl.textContent = formatTime(Math.max(0,remaining));
+
+      if(remaining <= 0){
+        endGame();
+      }
+    }, 250);
+  }
+
+/* -------------------------
+  Linear typing only
+------------------------- */
+typeInput.addEventListener('keydown', (e) => {
+    // Disable backspace, delete, arrow keys that can modify input
+    const blockedKeys = ['Backspace','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+    if(blockedKeys.includes(e.key)){
+        e.preventDefault();
+    }
+});
+
+typeInput.addEventListener('paste', (e) => {
+    // Prevent pasting text
+    e.preventDefault();
+});
+typeInput.addEventListener('input', () => {
+  const value = typeInput.value;
+  const spans = textBox.querySelectorAll('.textChar');
+
+  // Only process NEW character
+  const index = value.length - 1;
+  if (index < 0) return;
+
+  const typedChar = value[index];
+  const expectedChar = GAME.currentText[index];
+
+  GAME.typed++; // count every key typed
+
+  if (typedChar === expectedChar) {
+    GAME.correct++;
+    GAME.score += 2;
+    typeAudio.currentTime = 0;
+    typeAudio.play().catch(()=>{});
+  } else {
+    GAME.errors++;
+    GAME.score -= 1;
+    errAudio.currentTime = 0;
+    errAudio.play().catch(()=>{});
+  }
+
+  // Visual feedback
+  if (spans[index]) {
+    spans[index].classList.remove('correct', 'incorrect');
+    spans[index].classList.add(
+      typedChar === expectedChar ? 'correct' : 'incorrect'
+    );
+  }
+
+  updateStats();
+
+  // Move to next text automatically
+  if (value.length >= GAME.currentText.length) {
+    setTimeout(() => {
+      typeInput.value = '';
+      loadText();
+    }, 200);
+  }
+});
+
+  /* -------------------------
+    Stats update
+    ------------------------- */
+function updateStats() {
+  const minutes = Math.max((Date.now() - GAME.startTime) / 60000, 1 / 60);
+  const wpm = Math.round((GAME.correct / 3) / minutes);
+
+  wpmEl.textContent = wpm;
+  typedEl.textContent = GAME.typed;
+  correctEl.textContent = GAME.correct;
+  errorsEl.textContent = GAME.errors;
+  scoreEl.textContent = GAME.score;
+}
+
+  /* -------------------------
+    Achievements
+    ------------------------- */
+  function checkAchievements(){
+    achievementsEl.innerHTML = '';
+    const badges = [];
+    // Speed Demon
+    const wpm = parseInt(wpmEl.textContent) || 0;
+    if(wpm >= 60) badges.push('🔥 Speed Demon (WPM ≥ 60)');
+    // Accuracy master
+    const acc = parseInt(accEl.textContent);
+    if(acc >= 95) badges.push('🎯 Accuracy Master (≥95%)');
+    // Fast Starter: typed 5 correct in first 5 secs (approx)
+    const elapsed = (Date.now() - GAME.startTime)/1000;
+    if(elapsed < 6 && GAME.correct >= 5) badges.push('⚡ Fast Starter');
+    // Error Machine
+    if(GAME.errors >= 20) badges.push('💥 Error Machine (≥20 errors)');
+    // Score milestones
+    if(GAME.score >= 200) badges.push('🏆 Top Scorer');
+
+    for(const b of badges){
+      const el = document.createElement('div');
+      el.className = 'badge';
+      el.textContent = b;
+      achievementsEl.appendChild(el);
+    }
+  }
+
+  /* -------------------------
+    End Game + Save + Leaderboard
+    ------------------------- */
+  function endGame(){
+    clearInterval(GAME.timer);
+    typeInput.disabled = true;
+    bgAudio.pause();
+    bgAudio.currentTime = 0;
+
+    // Final stats
+    const finalWpm = parseInt(wpmEl.textContent);
+    const finalAcc = accEl.textContent;
+    const finalErrors = GAME.errors;
+    const finalScore = GAME.score;
+    const finalAccuracy = GAME.typed > 0
+  ? Math.round((GAME.correct / GAME.typed) * 100)
+  : 100;
+
+    // show game over UI
+    gameOverCard.style.display = 'block';
+    goWpm.textContent = 'WPM: ' + finalWpm;
+    goAcc.textContent = 'Accuracy: ' + finalAcc;
+    goErrors.textContent = 'Errors: ' + finalErrors;
+    goScore.textContent = 'Score: ' + finalScore;
+    accEl.textContent = finalAccuracy + '%';
+    goAcc.textContent = 'Accuracy: ' + finalAccuracy + '%';
+
+
+    // choose success or fail audio (simple)
+    if(finalScore > 50 && finalAcc.replace('%','')*1 >= 70){
+      successAudio.currentTime = 0; successAudio.play().catch(()=>{});
+    } else {
+      failAudio.currentTime = 0; failAudio.play().catch(()=>{});
+    }
+
+    // show thank you
+    thanksCard.style.display = 'block';
+
+    // Save to history
+    pushHistory({
+      wpm: finalWpm,
+      acc: finalAcc,
+      errors: finalErrors,
+      score: finalScore,
+      time: new Date().toLocaleString()
+    });
+
+    renderHistory();
+  }
+
+  /* Leaderboard storage helpers */
+  function getLeaderboard(){
+    try {
+      return JSON.parse(localStorage.getItem('typing_leaderboard')||'[]');
+    } catch(e){ return []; }
+  }
+  function saveLeaderboard(lb){
+    localStorage.setItem('typing_leaderboard', JSON.stringify(lb.slice(0,50)));
+  }
+
+  function addScoreToLeaderboard(name, scoreObj){
+    const lb = getLeaderboard();
+    lb.push(Object.assign({name: name||'Anonymous'}, scoreObj));
+    // sort by score desc then wpm desc
+    lb.sort((a,b)=> (b.score - a.score) || (b.wpm - a.wpm));
+    saveLeaderboard(lb);
+    renderLeaderboard();
+  }
+
+  /* render leaderboard with animation */
+function renderLeaderboard(){
+  lbList.innerHTML = '';
+  const lb = getLeaderboard().slice(0,10);
+
+  lb.forEach((item, idx) => {
+    const el = document.createElement('div');
+    el.className = 'lbItem' + (idx===0?' top':'');
+
+    el.innerHTML = `
+      <div>
+        <div style="font-weight:700">${idx+1}. ${escapeHtml(item.name)}</div>
+        <div style="font-size:12px;color:var(--muted)">
+          Accuracy: ${item.acc}%
+        </div>
+      </div>
+      <div style="text-align:right;font-size:13px;line-height:1.4">
+        <div><strong>${item.wpm}</strong> WPM</div>
+        <div>${item.errors} Errors</div>
+        <div>Score ${item.score}</div>
+      </div>
+    `;
+
+    el.style.animationDelay = (idx * 80) + 'ms';
+    lbList.appendChild(el);
+  });
+}
+
+  /* safe HTML escape for names */
+  function escapeHtml(str){ return String(str).replace(/[&<>"']/g, s=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+
+  /* history */
+  function pushHistory(obj){
+    const h = JSON.parse(localStorage.getItem('typing_history')||'[]');
+    h.unshift(obj);
+    if(h.length>50) h.pop();
+    localStorage.setItem('typing_history', JSON.stringify(h));
+  }
+  function renderHistory(){
+    const h = JSON.parse(localStorage.getItem('typing_history')||'[]').slice(0,10);
+    historyBox.innerHTML = '';
+    if(h.length===0) historyBox.textContent = 'No past games yet.';
+    for(const item of h){
+      const div = document.createElement('div');
+      div.style.padding='8px'; div.style.marginBottom='6px'; div.style.borderRadius='8px';
+      div.style.background='rgba(255,255,255,0.02)';
+      div.innerHTML = `<div style="font-weight:700">${item.time}</div>
+                      <div style="font-size:13px">${item.wpm} WPM • ${item.errors} errors • ${item.score} score • ${item.acc}</div>`;
+      historyBox.appendChild(div);
+    }
+  }
+
+  /* save score button */
+  saveScoreBtn.addEventListener('click', ()=>{
+    const name = playerNameInput.value.trim() || 'Player';
+    const obj = {
+      wpm: parseInt(wpmEl.textContent)||0,
+      errors: GAME.errors,
+      score: GAME.score,
+      acc: accEl.textContent
+    };
+    addScoreToLeaderboard(name, obj);
+    renderLeaderboard();
+  });
+
+  /* play again button */
+  playAgainBtn.addEventListener('click', ()=>{
+    resetGame();
+    // keep same difficulty & mode settings, start
+    startBtn.click();
+  });
+
+  /* clear leaderboard */
+  document.getElementById('clearLb').addEventListener('click', ()=>{
+    if(confirm('Clear local leaderboard?')) {
+      localStorage.removeItem('typing_leaderboard');
+      renderLeaderboard();
+    }
+  });
+
+  /* load existing */
+  renderLeaderboard();
+  renderHistory();
+
+  /* render UI update helper */
+  function updateUI(){
+    timerBar.style.width = '0%';
+    timeLeftEl.textContent = formatTime(GAME.timeLimit||0);
+    wpmEl.textContent = '0';
+    accEl.textContent = '0%';
+    typedEl.textContent = '0';
+    correctEl.textContent = '0';
+    errorsEl.textContent = '0';
+    scoreEl.textContent = '0';
+  }
+
+  /* theme handling: five UI styles */
+  const THEMES = {
+    neon: {
+      '--bg':'#071426','--card':'#061126','--accent':'#7dd3fc','--muted':'#94a3b8'
+    },
+    cyber: {
+      '--bg':'#120922','--card':'#17031a','--accent':'#c084fc','--muted':'#b5a6c6'
+    },
+    clean: {
+      '--bg':'#f7fafc','--card':'#ffffff','--accent':'#2563eb','--muted':'#475569','--muted-text':'#0f1724'
+    },
+    green: {
+      '--bg':'#021a10','--card':'#05221a','--accent':'#34d399','--muted':'#8bd9b8'
+    },
+    cartoon: {
+      '--bg':'#fff7ed','--card':'#fff1e6','--accent':'#ff7ab6','--muted':'#7b5e7b','--muted-text':'#2b2b2b'
+    }
+  };
+
+  themeBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=> {
+      const t = btn.dataset.theme;
+      applyTheme(t);
+    });
+  });
+
+  function applyTheme(t){
+    const map = THEMES[t];
+    for(const k in map) document.documentElement.style.setProperty(k, map[k]);
+    themeLabel.textContent = {
+      neon:'Blue Neon', cyber:'Purple Cyber', clean:'Clean White', green:'Dark Green', cartoon:'Cartoon'
+    }[t] || t;
+    // tweak text color for clean/cartoon for readability
+    if(t==='clean' || t==='cartoon'){
+      document.body.style.color = '#0f1724';
+    } else {
+      document.body.style.color = '#e6eef6';
+    }
+  }
+
+  /* sound profile change (local) */
+  document.getElementById('soundProfile').addEventListener('change', (e)=>{
+    if(e.target.value==='local'){
+      // user must place their own files in same folder and name them accordingly
+      bgAudio.src = 'leaves.mp3 '
+      errAudio.src = 'bgaudio'
+      typeAudio.src = 'typing.mp3'
+      successAudio.src = 'success.mp3'
+      failAudio.src = 'fail.mp3'
+    } else {
+      // default online set above in HTML
+    }
+  });
+
+  /* small helpers */
+  function formatTime(s){ const m=Math.floor(s/60).toString().padStart(2,'0'); const ss=Math.floor(s%60).toString().padStart(2,'0'); return `${m}:${ss}`; }
+
+  /* initialize */
+  updateUI();
+  applyTheme('neon');
+  uiModeLabel.textContent = modeSelect.value;
+
+  /* mode change updates UI label */
+  modeSelect.addEventListener('change', ()=> uiModeLabel.textContent = modeSelect.value);
+
+  /* quick tip: focus input when clicking container */
+  textBox.addEventListener('click', ()=> typeInput.focus());
+
+  </script>
+  </body>
+  </html>
